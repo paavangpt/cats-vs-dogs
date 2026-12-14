@@ -37,7 +37,7 @@ app.get('/', async (req, res) => {
 a{display:inline-block;margin:15px;padding:20px 40px;font-size:28px;border-radius:12px;color:#fff;text-decoration:none}
 .c{background:#e67e22}.d{background:#2980b9}</style></head>
 <body><h1>${TITLE} &#128049; vs &#128054;</h1><p>Version: <b>${VERSION}</b> | Pod: ${require('os').hostname()} | DB: ${col ? 'MongoDB' : 'memory'}</p>
-<a class="c" href="/vote/cats">Cats (${v.cats})</a><a class="d" href="/vote/dogs">Dogs (${v.dogs})</a></body></html>`);
+<a class="c" href="/vote/cats">Cats (${v.cats})</a><a class="d" href="/vote/dogs">Dogs (${v.dogs})</a><footer style="margin-top:40px;color:#777">Made by Paavan Gupta (2547238)</footer></body></html>`);
 });
 
 app.get('/vote/:pet', async (req, res) => {
