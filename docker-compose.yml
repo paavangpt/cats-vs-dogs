@@ -1,0 +1,27 @@
+services:
+  app:
+    image: paavangpt04/cats-vs-dogs:v3
+    build: .
+    container_name: catsdogs-app
+    ports:
+      - "3005:3000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      APP_VERSION: v3-compose
+    depends_on:
+      - mongo
+    networks:
+      - catsdogs-net
+    restart: unless-stopped
+  mongo:
+    image: mongo:7
+    container_name: catsdogs-mongo
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - catsdogs-net
+networks:
+  catsdogs-net:
+    driver: bridge
+volumes:
+  mongo-data:

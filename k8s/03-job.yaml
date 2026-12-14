@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-vs-dogs-init-votes
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: init-votes
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Seeding votes: casting 3 test votes on the app'; for p in cats dogs cats; do wget -qO- http://cats-vs-dogs/vote/$p >/dev/null && echo voted $p; done; echo 'Job done'"]

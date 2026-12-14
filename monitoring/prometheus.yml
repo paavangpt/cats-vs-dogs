@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  # app pods expose /metrics using prom-client (the exporter), found via the k8s endpoints API
+  - job_name: cats-vs-dogs
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces: { names: [default] }
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: cats-vs-dogs
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod

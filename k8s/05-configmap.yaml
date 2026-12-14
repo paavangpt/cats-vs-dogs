@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-vs-dogs-config
+data:
+  APP_TITLE: "Cats vs Dogs (K8s)"
+  LOG_LEVEL: "info"
+  MAX_VOTES_PER_USER: "10"

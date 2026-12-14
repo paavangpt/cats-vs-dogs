@@ -1,0 +1,11 @@
+route:
+  receiver: ops-team
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 5m
+receivers:
+  - name: ops-team
+    webhook_configs:
+      - url: http://ops-webhook:8080/alert
+        send_resolved: true

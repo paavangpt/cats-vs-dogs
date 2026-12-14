@@ -1,0 +1,48 @@
+# Task 2a: CI/CD - build, test, push to Docker Hub and deploy to Kubernetes on every push to main.
+# Runs on a self-hosted runner on my Mac, because the kind cluster only exists locally.
+name: CI-CD to Kubernetes
+on:
+  push:
+    branches: [main]
+env:
+  IMAGE: paavangpt04/cats-vs-dogs
+jobs:
+  build-test-push-deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          TAG=build-${GITHUB_RUN_NUMBER}
+          echo "TAG=$TAG" >> $GITHUB_ENV
+          npm ci && npm run build
+          docker build --build-arg APP_VERSION=$TAG -t $IMAGE:$TAG -t $IMAGE:latest .
+
+      - name: Test
+        run: |
+          npm test
+          docker rm -f cicd-test 2>/dev/null || true
+          docker run -d --name cicd-test -p 3999:3000 $IMAGE:$TAG
+          sleep 3
+          curl -sf http://localhost:3999/health
+          docker rm -f cicd-test
+
+      - name: Publish image to Docker Hub
+        run: |
+          docker push $IMAGE:$TAG
+          docker push $IMAGE:latest
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl config use-context kind-ete
+          kubectl apply -f k8s/01-deployment.yaml -f k8s/02-service.yaml
+          kubectl set image deployment/cats-vs-dogs cats-vs-dogs=$IMAGE:$TAG
+          kubectl annotate deployment/cats-vs-dogs kubernetes.io/change-cause="CI/CD deploy $TAG" --overwrite
+          kubectl rollout status deployment/cats-vs-dogs --timeout=180s
+
+      - name: Verify
+        run: |
+          kubectl get deployment cats-vs-dogs -o wide
+          kubectl get pods -l app=cats-vs-dogs
+          kubectl run verify-$GITHUB_RUN_NUMBER --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://cats-vs-dogs/health

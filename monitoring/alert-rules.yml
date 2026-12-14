@@ -1,0 +1,17 @@
+groups:
+  - name: cats-vs-dogs
+    rules:
+      - alert: CatsVsDogsDown
+        expr: absent(up{job="cats-vs-dogs"} == 1)
+        for: 20s
+        labels: { severity: critical }
+        annotations:
+          summary: "Cats vs Dogs app is unavailable"
+          description: "No healthy cats-vs-dogs pod is being scraped by Prometheus."
+      - alert: CatsVsDogsHighCPU
+        expr: rate(process_cpu_seconds_total{job="cats-vs-dogs"}[1m]) > 0.2
+        for: 30s
+        labels: { severity: warning }
+        annotations:
+          summary: "High CPU on {{ $labels.pod }}"
+          description: "CPU usage is above 0.2 cores (limit is 0.25)."
